@@ -1,18 +1,17 @@
-import { mutation } from "./_generated/server";
 import { v } from "convex/values";
+import { mutation, query } from "./_generated/server";
 
 export const createOrder = mutation({
   args: {
-    customer: v.object({
-      name: v.string(),
-      email: v.string(),
-      phone: v.string(),
-    }),
-    shipping: v.object({
-      address: v.string(),
+    customerName: v.string(),
+    customerEmail: v.string(),
+    customerPhone: v.string(),
+    shippingAddress: v.object({
+      street: v.string(),
       city: v.string(),
-      country: v.string(),
+      state: v.string(),
       zipCode: v.string(),
+      country: v.string(),
     }),
     items: v.array(
       v.object({
@@ -25,23 +24,34 @@ export const createOrder = mutation({
     totals: v.object({
       subtotal: v.number(),
       shipping: v.number(),
-      tax: v.number(),
+      taxes: v.number(),
       grandTotal: v.number(),
     }),
   },
   handler: async (ctx, args) => {
-    const orderId = await ctx.db.insert("orders", {
+    const orderId = `AUD-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+
+    const order = await ctx.db.insert("orders", {
       ...args,
       status: "confirmed",
-      timestamp: Date.now(),
+      orderId,
+      createdAt: Date.now(),
     });
-    return orderId;
+
+    return { orderId, order };
   },
 });
 
-export const getOrder = mutation({
-  args: { orderId: v.id("orders") },
+export const getOrder = query({
+  args: {
+    orderId: v.string(),
+  },
   handler: async (ctx, args) => {
-    return await ctx.db.get(args.orderId);
+    const order = await ctx.db
+      .query("orders")
+      .filter((q) => q.eq(q.field("orderId"), args.orderId))
+      .first();
+
+    return order;
   },
 });

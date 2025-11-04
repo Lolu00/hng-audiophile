@@ -3,16 +3,15 @@ import { v } from "convex/values";
 
 export default defineSchema({
   orders: defineTable({
-    customer: v.object({
-      name: v.string(),
-      email: v.string(),
-      phone: v.string(),
-    }),
-    shipping: v.object({
-      address: v.string(),
+    customerName: v.string(),
+    customerEmail: v.string(),
+    customerPhone: v.string(),
+    shippingAddress: v.object({
+      street: v.string(),
       city: v.string(),
-      country: v.string(),
+      state: v.string(),
       zipCode: v.string(),
+      country: v.string(),
     }),
     items: v.array(
       v.object({
@@ -25,10 +24,11 @@ export default defineSchema({
     totals: v.object({
       subtotal: v.number(),
       shipping: v.number(),
-      tax: v.number(),
+      taxes: v.number(),
       grandTotal: v.number(),
     }),
-    status: v.string(), // e.g., "pending", "confirmed"
-    timestamp: v.number(),
+    status: v.string(), // "pending", "confirmed", "shipped", "delivered"
+    orderId: v.string(),
+    createdAt: v.number(),
   }),
 });
